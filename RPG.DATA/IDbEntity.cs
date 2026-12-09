@@ -1,4 +1,4 @@
-﻿namespace RPG.DATA
+namespace RPG.DATA
 {
     public interface IDbEntity
     {
@@ -13,6 +13,11 @@
 
     public interface IDbCarac : IDbEntity
     {
-        Characteristic Caracteristics { get; set; }
+        Characteristic Characteristics { get; set; }
+    }
+
+    public interface IDbSkills : IDbEntity
+    {
+        Skills Skills { get; set; }
     }
 }

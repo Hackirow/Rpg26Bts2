@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -24,6 +24,9 @@ namespace RPG.DATA
         {
             base.OnModelCreating(modelBuilder);
 
+            // Each repository describes the mapping of its own entity
+            new JobRepository().OnModelCreating(modelBuilder);
+            new RaceRepository().OnModelCreating(modelBuilder);
             new CharacterRepository().OnModelCreating(modelBuilder);
 
         }
