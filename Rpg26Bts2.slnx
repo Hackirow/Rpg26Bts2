@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="RPG.CORE/RPG.CORE.csproj" Id="2036b025-8843-4091-9caa-b7c71e913e5a" />
+  <Project Path="RPG.DATA/RPG.DATA.csproj" Id="313f469c-32af-4504-8b16-13bf693d1761" />
+  <Project Path="RPG.DESKTOP/RPG.DESKTOP.csproj" />
+  <Project Path="RPG.SANDBOX/RPG.SANDBOX.csproj" Id="2a9494b8-57cb-40e4-86af-17a56c3b000d" />
+</Solution>
