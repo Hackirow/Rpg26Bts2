@@ -17,7 +17,7 @@ namespace RPG.DATA
             var fichier = Path.Combine(dossier, "RpgManager", "rpg.db");
             Directory.CreateDirectory(Path.GetDirectoryName(fichier)!);
             options.UseSqlite($"Data Source={fichier}")
-                   .LogTo(Console.WriteLine, LogLevel.Error); // le SQL réellement exécuté
+                   .LogTo(Console.WriteLine, LogLevel.None); // le SQL réellement exécuté
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

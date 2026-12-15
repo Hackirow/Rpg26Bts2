@@ -51,7 +51,7 @@ namespace RPG.DATA
         #region Read
         public virtual IQueryable<E> GetQuery(bool allInclusive = true)
         {
-            using var context = new RpgDbContext();
+            var context = new RpgDbContext();
             return context.Set<E>().AsQueryable();
         }
 

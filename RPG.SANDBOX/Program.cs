@@ -20,22 +20,22 @@ public class Program
         jobRepository.Insert(new JobEntity
         {
             Name = "Warrior",
-            Skills = new Skill { Athletics = 2, Intimidation = 1, Survival = 1, Arcana = -1 }
+            Skills = new Skill { Athletics = 2, Intimidation = 1, Survival = 1, Arcana = 0 }
         }, "SANDBOX");
         jobRepository.Insert(new JobEntity
         {
             Name = "Mage",
-            Skills = new Skill { Arcana = 2, History = 1, Insight = 1, Athletics = -1 }
+            Skills = new Skill { Arcana = 2, History = 1, Insight = 1, Athletics = 0}
         }, "SANDBOX");
         jobRepository.Insert(new JobEntity
         {
             Name = "Rogue",
-            Skills = new Skill { Stealth = 2, Acrobatics = 1, SleightOfHand = 1, Persuasion = -1 }
+            Skills = new Skill { Stealth = 2, Acrobatics = 1, SleightOfHand = 1, Persuasion = 0 }
         }, "SANDBOX");
         jobRepository.Insert(new JobEntity
         {
             Name = "Cleric",
-            Skills = new Skill { Medicine = 2, Insight = 1, Persuasion = 1, Stealth = -1 }
+            Skills = new Skill { Medicine = 2, Insight = 1, Persuasion = 1, Stealth = 0 }
         }, "SANDBOX");
 
         // 2. Reference data: races and their characteristic modifiers (-5..+5)
@@ -62,6 +62,8 @@ public class Program
 
         Console.WriteLine("Jobs : " + string.Join(", ", jobRepository.GetAll().Select(j => $"{j.Id}-{j.Name}")));
         Console.WriteLine("Races: " + string.Join(", ", raceRepository.GetAll().Select(r => $"{r.Id}-{r.Name}")));
+        Console.ReadLine();
+        Console.Clear();
 
         // A modifier outside -5..+5 is refused by the CHECK constraint
         try
@@ -71,6 +73,8 @@ public class Program
         catch (DbUpdateException ex)
         {
             Console.WriteLine("Giant refused: " + ex.InnerException?.Message);
+            Console.ReadLine();
+            Console.Clear();
         }
 
         // 3. Characters: own values, the job and the race are given by their foreign key
@@ -119,6 +123,8 @@ public class Program
             Console.WriteLine($"    Stealth {c.Skills.Stealth} {c.Job?.Skills.Stealth:+0;-0;+0} = {skills.Stealth}, " +
                               $"Survival {c.Skills.Survival} {c.Job?.Skills.Survival:+0;-0;+0} = {skills.Survival}");
         }
+        Console.ReadLine();
+        Console.Clear();
 
         // 5. Update: Legolas changes job. Only the foreign key is modified.
         var toUpdate = characterRepository.GetById(legolas.Id)!;
@@ -137,11 +143,17 @@ public class Program
         catch (DbUpdateException ex)
         {
             Console.WriteLine("Delete refused: " + ex.InnerException?.Message);
+            Console.ReadLine();
+            Console.Clear();
         }
+
 
         // 7. An unused job can be deleted
         var cleric = jobRepository.GetAll().First(j => j.Name == "Cleric");
         Console.WriteLine("Cleric deleted: " + jobRepository.Delete(cleric, "SANDBOX"));
+
+        Console.ReadLine();
+        Console.Clear();
 
         // 8. A character pointing to a job that does not exist is refused by the database
         try
@@ -151,6 +163,8 @@ public class Program
         catch (DbUpdateException ex)
         {
             Console.WriteLine("Insert refused: " + ex.InnerException?.Message);
+            Console.ReadLine();
+            Console.Clear();
         }
     }
 }
