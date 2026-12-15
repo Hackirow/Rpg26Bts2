@@ -1,10 +1,12 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace RPG.DATA
 {
     // Annotation equivalent: [Table("T_RACE")], [Index(nameof(Name), IsUnique = true)]
     public class RaceEntity : IDbCarac
     {
+        #region DbEntity
         public int Id { get; set; }
 
         public DateTime CreatedAt { get; set; }
@@ -12,6 +14,7 @@ namespace RPG.DATA
 
         public DateTime? UpdatedAt { get; set; }
         public string? UpdatedBy { get; set; }
+        #endregion
 
         // Annotation equivalent: [Required, MaxLength(30)]
         public string Name { get; set; } = "";
@@ -33,10 +36,38 @@ namespace RPG.DATA
             entity.HasIndex(r => r.Name).IsUnique();
 
             // Factorised mapping, written once in Characteristic
-            Characteristic.OnModelCreating<RaceEntity>(modelBuilder);
+            IDbCarac.OnModelCreating<RaceEntity>(modelBuilder);
 
             // The values of a race are modifiers: the database refuses anything outside -5..+5
-            Characteristic.HasModifierRange<RaceEntity>(modelBuilder);
+            IDbCarac.HasModifierRange<RaceEntity>(modelBuilder);
+        }
+
+        public override IQueryable<RaceEntity> GetQuery(bool allInclusive = true)
+        {
+            var query = base.GetQuery(allInclusive);
+
+            if (!allInclusive)
+                return query;
+            else
+                return query.Include(e => e.Characters);
+        }
+    }
+
+    public interface IDbRace : IDbEntity
+    {
+        int RaceId { get; set; }
+        RaceEntity? Race { get; set; }
+
+
+        public static void OnModelCreating<E>(ModelBuilder modelBuilder, string? navName = null) where E : class, IDbRace
+            => OnModelCreating(modelBuilder.Entity<E>(), navName);
+        public static void OnModelCreating<E>(EntityTypeBuilder<E> entity, string? navName = null) where E : class, IDbRace
+        {
+            entity.HasOne(e => e.Race)
+                  .WithMany(navName)
+                  .HasForeignKey(e => e.RaceId)
+                  .IsRequired()
+                  .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

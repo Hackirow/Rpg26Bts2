@@ -20,22 +20,22 @@ public class Program
         jobRepository.Insert(new JobEntity
         {
             Name = "Warrior",
-            Skills = new Skills { Athletics = 2, Intimidation = 1, Survival = 1, Arcana = -1 }
+            Skills = new Skill { Athletics = 2, Intimidation = 1, Survival = 1, Arcana = -1 }
         }, "SANDBOX");
         jobRepository.Insert(new JobEntity
         {
             Name = "Mage",
-            Skills = new Skills { Arcana = 2, History = 1, Insight = 1, Athletics = -1 }
+            Skills = new Skill { Arcana = 2, History = 1, Insight = 1, Athletics = -1 }
         }, "SANDBOX");
         jobRepository.Insert(new JobEntity
         {
             Name = "Rogue",
-            Skills = new Skills { Stealth = 2, Acrobatics = 1, SleightOfHand = 1, Persuasion = -1 }
+            Skills = new Skill { Stealth = 2, Acrobatics = 1, SleightOfHand = 1, Persuasion = -1 }
         }, "SANDBOX");
         jobRepository.Insert(new JobEntity
         {
             Name = "Cleric",
-            Skills = new Skills { Medicine = 2, Insight = 1, Persuasion = 1, Stealth = -1 }
+            Skills = new Skill { Medicine = 2, Insight = 1, Persuasion = 1, Stealth = -1 }
         }, "SANDBOX");
 
         // 2. Reference data: races and their characteristic modifiers (-5..+5)
@@ -88,7 +88,7 @@ public class Program
             JobId = warrior.Id,
             RaceId = human.Id,
             Characteristics = Characteristic.All(10) with { Strength = 14, Wisdom = 12 },
-            Skills = new Skills { Survival = 2, Perception = 1 }
+            Skills = new Skill { Survival = 2, Perception = 1 }
         };
         characterRepository.Insert(aragorn, "SANDBOX");
 
@@ -101,7 +101,7 @@ public class Program
             JobId = rogue.Id,
             RaceId = elf.Id,
             Characteristics = Characteristic.All(10) with { Dexterity = 15 },
-            Skills = new Skills { Perception = 3, Stealth = 1 }
+            Skills = new Skill { Perception = 3, Stealth = 1 }
         };
         characterRepository.Insert(legolas, "SANDBOX");
 

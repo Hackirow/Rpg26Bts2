@@ -9,7 +9,7 @@ namespace RPG.DATA
     /// - JobEntity: modifiers from -5 to +5 (0 = no effect).
     /// Total of a character = own ranks + job modifiers (+ equipment later).
     /// </summary>
-    public struct Skills
+    public struct Skill
     {
         public int Acrobatics    { get; set; }
         public int Athletics     { get; set; }
@@ -24,11 +24,11 @@ namespace RPG.DATA
         public int Insight       { get; set; }
         public int SleightOfHand { get; set; }
 
-        public const int ModifierMin = -5;
-        public const int ModifierMax = 5;
+        public const int ModifierMin = 0;
+        public const int ModifierMax = 10;
 
         /// <summary>Adds two sets of skills, value by value (own ranks + job modifiers).</summary>
-        public static Skills operator +(Skills a, Skills b) => new Skills
+        public static Skill operator +(Skill a, Skill b) => new Skill
         {
             Acrobatics = a.Acrobatics + b.Acrobatics,
             Athletics = a.Athletics + b.Athletics,
@@ -44,32 +44,40 @@ namespace RPG.DATA
             SleightOfHand = a.SleightOfHand + b.SleightOfHand
         };
 
-        private static readonly string[] Names =
+        public static readonly string[] Names =
         [
             nameof(Acrobatics), nameof(Athletics), nameof(Stealth), nameof(Perception),
             nameof(Persuasion), nameof(Intimidation), nameof(Arcana), nameof(History),
             nameof(Medicine), nameof(Survival), nameof(Insight), nameof(SleightOfHand)
         ];
 
+
+    }
+
+
+    public interface IDbSkill : IDbEntity
+    {
+        Skill Skills { get; set; }
+
         /// <summary>
         /// CHECK constraint per column: job modifiers between -5 and +5.
         /// No annotation equivalent ([Range] is ignored by EF Core for the schema).
         /// </summary>
-        public static void HasModifierRange<E>(ModelBuilder modelBuilder) where E : class, IDbSkills
+        public static void HasModifierRange<E>(ModelBuilder modelBuilder) where E : class, IDbSkill
         {
             var entity = modelBuilder.Entity<E>();
             var table = entity.Metadata.GetTableName();
             entity.ToTable(t =>
             {
-                foreach (var name in Names)
+                foreach (var name in Skill.Names)
                 {
                     t.HasCheckConstraint($"CK_{table}_Skill_{name}",
-                        $"\"Skill_{name}\" BETWEEN {ModifierMin} AND {ModifierMax}");
+                        $"\"Skill_{name}\" BETWEEN {Skill.ModifierMin} AND {Skill.ModifierMax}");
                 }
             });
         }
 
-        public static void OnModelCreating<E>(ModelBuilder modelBuilder) where E : class, IDbSkills
+        public static void OnModelCreating<E>(ModelBuilder modelBuilder) where E : class, IDbSkill
         {
             modelBuilder.Entity<E>(builder =>
             {
@@ -77,18 +85,18 @@ namespace RPG.DATA
                 builder.ComplexProperty(c => c.Skills, skillBuilder =>
                 {
                     // Annotation equivalent: [Column("Skill_Acrobatics")] on each property
-                    skillBuilder.Property(s => s.Acrobatics).HasColumnName("Skill_" + nameof(Skills.Acrobatics));
-                    skillBuilder.Property(s => s.Athletics).HasColumnName("Skill_" + nameof(Skills.Athletics));
-                    skillBuilder.Property(s => s.Stealth).HasColumnName("Skill_" + nameof(Skills.Stealth));
-                    skillBuilder.Property(s => s.Perception).HasColumnName("Skill_" + nameof(Skills.Perception));
-                    skillBuilder.Property(s => s.Persuasion).HasColumnName("Skill_" + nameof(Skills.Persuasion));
-                    skillBuilder.Property(s => s.Intimidation).HasColumnName("Skill_" + nameof(Skills.Intimidation));
-                    skillBuilder.Property(s => s.Arcana).HasColumnName("Skill_" + nameof(Skills.Arcana));
-                    skillBuilder.Property(s => s.History).HasColumnName("Skill_" + nameof(Skills.History));
-                    skillBuilder.Property(s => s.Medicine).HasColumnName("Skill_" + nameof(Skills.Medicine));
-                    skillBuilder.Property(s => s.Survival).HasColumnName("Skill_" + nameof(Skills.Survival));
-                    skillBuilder.Property(s => s.Insight).HasColumnName("Skill_" + nameof(Skills.Insight));
-                    skillBuilder.Property(s => s.SleightOfHand).HasColumnName("Skill_" + nameof(Skills.SleightOfHand));
+                    skillBuilder.Property(s => s.Acrobatics).HasColumnName("Skill_" + nameof(Skill.Acrobatics));
+                    skillBuilder.Property(s => s.Athletics).HasColumnName("Skill_" + nameof(Skill.Athletics));
+                    skillBuilder.Property(s => s.Stealth).HasColumnName("Skill_" + nameof(Skill.Stealth));
+                    skillBuilder.Property(s => s.Perception).HasColumnName("Skill_" + nameof(Skill.Perception));
+                    skillBuilder.Property(s => s.Persuasion).HasColumnName("Skill_" + nameof(Skill.Persuasion));
+                    skillBuilder.Property(s => s.Intimidation).HasColumnName("Skill_" + nameof(Skill.Intimidation));
+                    skillBuilder.Property(s => s.Arcana).HasColumnName("Skill_" + nameof(Skill.Arcana));
+                    skillBuilder.Property(s => s.History).HasColumnName("Skill_" + nameof(Skill.History));
+                    skillBuilder.Property(s => s.Medicine).HasColumnName("Skill_" + nameof(Skill.Medicine));
+                    skillBuilder.Property(s => s.Survival).HasColumnName("Skill_" + nameof(Skill.Survival));
+                    skillBuilder.Property(s => s.Insight).HasColumnName("Skill_" + nameof(Skill.Insight));
+                    skillBuilder.Property(s => s.SleightOfHand).HasColumnName("Skill_" + nameof(Skill.SleightOfHand));
                 });
             });
         }

@@ -10,14 +10,4 @@ namespace RPG.DATA
         DateTime? UpdatedAt { get; set; }
         string? UpdatedBy { get; set; }
     }
-
-    public interface IDbCarac : IDbEntity
-    {
-        Characteristic Characteristics { get; set; }
-    }
-
-    public interface IDbSkills : IDbEntity
-    {
-        Skills Skills { get; set; }
-    }
 }

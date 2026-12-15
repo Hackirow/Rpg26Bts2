@@ -48,11 +48,18 @@ namespace RPG.DATA
             Charisma = a.Charisma + b.Charisma
         };
 
-        private static readonly string[] Names =
+        public static readonly string[] Names =
         [
             nameof(Strength), nameof(Dexterity), nameof(Constitution),
             nameof(Intelligence), nameof(Wisdom), nameof(Charisma)
         ];
+
+        
+    }
+
+    public interface IDbCarac : IDbEntity
+    {
+        Characteristic Characteristics { get; set; }
 
         /// <summary>
         /// Adds a CHECK constraint per column: the values are modifiers between -5 and +5.
@@ -64,10 +71,10 @@ namespace RPG.DATA
             var table = entity.Metadata.GetTableName();
             entity.ToTable(t =>
             {
-                foreach (var name in Names)
+                foreach (var name in Characteristic.Names)
                 {
                     t.HasCheckConstraint($"CK_{table}_Carac_{name}",
-                        $"\"Carac_{name}\" BETWEEN {ModifierMin} AND {ModifierMax}");
+                        $"\"Carac_{name}\" BETWEEN {Characteristic.ModifierMin} AND {Characteristic.ModifierMax}");
                 }
             });
         }
@@ -94,4 +101,5 @@ namespace RPG.DATA
             });
         }
     }
+
 }
