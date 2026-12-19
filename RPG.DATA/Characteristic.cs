@@ -12,9 +12,14 @@ namespace RPG.DATA
     /// </summary>
     public struct Characteristic
     {
+        #region Bounds
+        /// <summary>Lowest modifier accepted for a race (CHECK constraint).</summary>
         public const int ModifierMin = -5;
+        /// <summary>Highest modifier accepted for a race (CHECK constraint).</summary>
         public const int ModifierMax = 5;
+        #endregion
 
+        #region Values
         // No initializer: new Characteristic() gives 0 everywhere = neutral modifiers
         public int Strength     { get; set; }
         public int Dexterity    { get; set; }
@@ -23,6 +28,19 @@ namespace RPG.DATA
         public int Wisdom       { get; set; }
         public int Charisma     { get; set; }
 
+        /// <summary>
+        /// Names of the six characteristics, in the declaration order.
+        /// Used to build one CHECK constraint per column (IDbCarac.HasModifierRange).
+        /// nameof: a renamed property cannot be forgotten here, the compiler checks it.
+        /// </summary>
+        public static readonly string[] Names =
+        [
+            nameof(Strength), nameof(Dexterity), nameof(Constitution),
+            nameof(Intelligence), nameof(Wisdom), nameof(Charisma)
+        ];
+        #endregion
+
+        #region Factory and calculation
         /// <summary>
         /// Same value for the six characteristics: Characteristic.All(10) for a character.
         /// A factory method and not a constructor: EF Core must be able to build the struct
@@ -34,7 +52,10 @@ namespace RPG.DATA
             Intelligence = value, Wisdom = value, Charisma = value
         };
 
-        // Integer division: 7 gives -2, 15 gives +2
+        /// <summary>
+        /// Modifier given by a characteristic value: value / 2 - 5.
+        /// Integer division: 7 gives -2, 10 gives 0, 15 gives +2.
+        /// </summary>
         public static int Modifier(int value) => value / 2 - 5;
 
         /// <summary>Adds two sets of characteristics, value by value (own values + race modifiers).</summary>
@@ -47,38 +68,20 @@ namespace RPG.DATA
             Wisdom = a.Wisdom + b.Wisdom,
             Charisma = a.Charisma + b.Charisma
         };
-
-        public static readonly string[] Names =
-        [
-            nameof(Strength), nameof(Dexterity), nameof(Constitution),
-            nameof(Intelligence), nameof(Wisdom), nameof(Charisma)
-        ];
-
-        
+        #endregion
     }
 
+    /// <summary>
+    /// Entity that owns a set of characteristics (CharacterEntity, RaceEntity).
+    /// The static methods hold the mapping, written once and reused by every implementing entity.
+    /// </summary>
     public interface IDbCarac : IDbEntity
     {
+        #region Contract
         Characteristic Characteristics { get; set; }
+        #endregion
 
-        /// <summary>
-        /// Adds a CHECK constraint per column: the values are modifiers between -5 and +5.
-        /// No annotation equivalent: [Range(-5, 5)] is a validation attribute, EF Core ignores it for the schema.
-        /// </summary>
-        public static void HasModifierRange<E>(ModelBuilder modelBuilder) where E : class, IDbCarac
-        {
-            var entity = modelBuilder.Entity<E>();
-            var table = entity.Metadata.GetTableName();
-            entity.ToTable(t =>
-            {
-                foreach (var name in Characteristic.Names)
-                {
-                    t.HasCheckConstraint($"CK_{table}_Carac_{name}",
-                        $"\"Carac_{name}\" BETWEEN {Characteristic.ModifierMin} AND {Characteristic.ModifierMax}");
-                }
-            });
-        }
-
+        #region Mapping
         /// <summary>
         /// Maps the Characteristics complex property of any entity implementing IDbCarac.
         /// Written once, reused by CharacterRepository and RaceRepository.
@@ -100,6 +103,25 @@ namespace RPG.DATA
                 });
             });
         }
-    }
 
+        /// <summary>
+        /// Adds a CHECK constraint per column: the values are modifiers between -5 and +5.
+        /// No annotation equivalent: [Range(-5, 5)] is a validation attribute, EF Core ignores it for the schema.
+        /// </summary>
+        public static void HasModifierRange<E>(ModelBuilder modelBuilder) where E : class, IDbCarac
+        {
+            var entity = modelBuilder.Entity<E>();
+            var table = entity.Metadata.GetTableName();
+            entity.ToTable(t =>
+            {
+                foreach (var name in Characteristic.Names)
+                {
+                    // Generated SQL: CONSTRAINT CK_T_RACE_Carac_Strength CHECK ("Carac_Strength" BETWEEN -5 AND 5)
+                    t.HasCheckConstraint($"CK_{table}_Carac_{name}",
+                        $"\"Carac_{name}\" BETWEEN {Characteristic.ModifierMin} AND {Characteristic.ModifierMax}");
+                }
+            });
+        }
+        #endregion
+    }
 }

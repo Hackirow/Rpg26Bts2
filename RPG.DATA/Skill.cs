@@ -11,6 +11,7 @@ namespace RPG.DATA
     /// </summary>
     public struct Skill
     {
+        #region Values
         public int Acrobatics    { get; set; }
         public int Athletics     { get; set; }
         public int Stealth       { get; set; }
@@ -24,9 +25,26 @@ namespace RPG.DATA
         public int Insight       { get; set; }
         public int SleightOfHand { get; set; }
 
-        public const int ModifierMin = 0;
-        public const int ModifierMax = 10;
+        /// <summary>
+        /// Names of the twelve skills, in the declaration order.
+        /// Used to build one CHECK constraint per column (IDbSkill.HasModifierRange).
+        /// </summary>
+        public static readonly string[] Names =
+        [
+            nameof(Acrobatics), nameof(Athletics), nameof(Stealth), nameof(Perception),
+            nameof(Persuasion), nameof(Intimidation), nameof(Arcana), nameof(History),
+            nameof(Medicine), nameof(Survival), nameof(Insight), nameof(SleightOfHand)
+        ];
+        #endregion
 
+        #region Bounds
+        /// <summary>Lowest value accepted by the CHECK constraint of IDbSkill.HasModifierRange.</summary>
+        public const int ModifierMin = 0;
+        /// <summary>Highest value accepted by the CHECK constraint of IDbSkill.HasModifierRange.</summary>
+        public const int ModifierMax = 10;
+        #endregion
+
+        #region Calculation
         /// <summary>Adds two sets of skills, value by value (own ranks + job modifiers).</summary>
         public static Skill operator +(Skill a, Skill b) => new Skill
         {
@@ -43,40 +61,24 @@ namespace RPG.DATA
             Insight = a.Insight + b.Insight,
             SleightOfHand = a.SleightOfHand + b.SleightOfHand
         };
-
-        public static readonly string[] Names =
-        [
-            nameof(Acrobatics), nameof(Athletics), nameof(Stealth), nameof(Perception),
-            nameof(Persuasion), nameof(Intimidation), nameof(Arcana), nameof(History),
-            nameof(Medicine), nameof(Survival), nameof(Insight), nameof(SleightOfHand)
-        ];
-
-
+        #endregion
     }
 
-
+    /// <summary>
+    /// Entity that owns a set of skills (CharacterEntity, JobEntity).
+    /// The static methods hold the mapping, written once and reused by every implementing entity.
+    /// </summary>
     public interface IDbSkill : IDbEntity
     {
+        #region Contract
         Skill Skills { get; set; }
+        #endregion
 
+        #region Mapping
         /// <summary>
-        /// CHECK constraint per column: job modifiers between -5 and +5.
-        /// No annotation equivalent ([Range] is ignored by EF Core for the schema).
+        /// Maps the Skills complex property of any entity implementing IDbSkill.
+        /// Written once, reused by CharacterRepository and JobRepository.
         /// </summary>
-        public static void HasModifierRange<E>(ModelBuilder modelBuilder) where E : class, IDbSkill
-        {
-            var entity = modelBuilder.Entity<E>();
-            var table = entity.Metadata.GetTableName();
-            entity.ToTable(t =>
-            {
-                foreach (var name in Skill.Names)
-                {
-                    t.HasCheckConstraint($"CK_{table}_Skill_{name}",
-                        $"\"Skill_{name}\" BETWEEN {Skill.ModifierMin} AND {Skill.ModifierMax}");
-                }
-            });
-        }
-
         public static void OnModelCreating<E>(ModelBuilder modelBuilder) where E : class, IDbSkill
         {
             modelBuilder.Entity<E>(builder =>
@@ -100,5 +102,25 @@ namespace RPG.DATA
                 });
             });
         }
+
+        /// <summary>
+        /// CHECK constraint per column: job modifiers between -5 and +5.
+        /// No annotation equivalent ([Range] is ignored by EF Core for the schema).
+        /// </summary>
+        public static void HasModifierRange<E>(ModelBuilder modelBuilder) where E : class, IDbSkill
+        {
+            var entity = modelBuilder.Entity<E>();
+            var table = entity.Metadata.GetTableName();
+            entity.ToTable(t =>
+            {
+                foreach (var name in Skill.Names)
+                {
+                    // Generated SQL: CONSTRAINT CK_T_JOB_Skill_Arcana CHECK ("Skill_Arcana" BETWEEN <ModifierMin> AND <ModifierMax>)
+                    t.HasCheckConstraint($"CK_{table}_Skill_{name}",
+                        $"\"Skill_{name}\" BETWEEN {Skill.ModifierMin} AND {Skill.ModifierMax}");
+                }
+            });
+        }
+        #endregion
     }
 }
