@@ -6,7 +6,7 @@ namespace RPG.DATA
     /// Twelve skills, shared by characters and jobs, mapped exactly like Characteristic:
     /// a complex property, one column per skill in the owner's table (Skill_Acrobatics...).
     /// - CharacterEntity: the character's own ranks (0 = untrained).
-    /// - JobEntity: modifiers from -5 to +5 (0 = no effect).
+    /// - JobEntity: modifiers from 0 to 10 (0 = no effect).
     /// Total of a character = own ranks + job modifiers (+ equipment later).
     /// </summary>
     public struct Skill
@@ -38,9 +38,9 @@ namespace RPG.DATA
         #endregion
 
         #region Bounds
-        /// <summary>Lowest value accepted by the CHECK constraint of IDbSkill.HasModifierRange.</summary>
+        /// <summary>Lowest modifier accepted for a job (CHECK constraint), different bounds from Characteristics.</summary>
         public const int ModifierMin = 0;
-        /// <summary>Highest value accepted by the CHECK constraint of IDbSkill.HasModifierRange.</summary>
+        /// <summary>Highest modifier accepted for a job (CHECK constraint), different bounds from Characteristics.</summary>
         public const int ModifierMax = 10;
         #endregion
 
@@ -104,7 +104,7 @@ namespace RPG.DATA
         }
 
         /// <summary>
-        /// CHECK constraint per column: job modifiers between -5 and +5.
+        /// CHECK constraint per column: job modifiers between 0 and 10.
         /// No annotation equivalent ([Range] is ignored by EF Core for the schema).
         /// </summary>
         public static void HasModifierRange<E>(ModelBuilder modelBuilder) where E : class, IDbSkill
@@ -115,7 +115,7 @@ namespace RPG.DATA
             {
                 foreach (var name in Skill.Names)
                 {
-                    // Generated SQL: CONSTRAINT CK_T_JOB_Skill_Arcana CHECK ("Skill_Arcana" BETWEEN <ModifierMin> AND <ModifierMax>)
+                    // Generated SQL: CONSTRAINT CK_T_JOB_Skill_Arcana CHECK ("Skill_Arcana" BETWEEN 0 AND 10)
                     t.HasCheckConstraint($"CK_{table}_Skill_{name}",
                         $"\"Skill_{name}\" BETWEEN {Skill.ModifierMin} AND {Skill.ModifierMax}");
                 }

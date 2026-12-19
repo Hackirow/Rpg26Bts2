@@ -35,8 +35,8 @@ public class Program
         InsertCharactersWithForeignKeys();
         //ReadCharactersWithInclude();
         UpdateForeignKeyOnly();
-        //DeleteRestrictedJob();
-        //DeleteUnusedJob();             // deletes Cleric: RemoveMarksEntityAsDeleted (S04) needs it
+        DeleteRestrictedJob();
+        DeleteUnusedJob();               // deletes Cleric (the S04 demonstrations work on Mage)
         InsertWithMissingForeignKeyIsRefused();
 
         // S03 - Many-to-many relationship (join entity)
@@ -75,22 +75,22 @@ public class Program
         jobRepository.Insert(new JobEntity
         {
             Name = "Warrior",
-            Skills = new Skill { Athletics = 2, Intimidation = 1, Survival = 1, Arcana = 0 }
+            Skills = new Skill { Athletics = 2, Intimidation = 1, Survival = 1, Arcana = -1 }
         }, User);
         jobRepository.Insert(new JobEntity
         {
             Name = "Mage",
-            Skills = new Skill { Arcana = 2, History = 1, Insight = 1, Athletics = 0 }
+            Skills = new Skill { Arcana = 2, History = 1, Insight = 1, Athletics = -1 }
         }, User);
         jobRepository.Insert(new JobEntity
         {
             Name = "Rogue",
-            Skills = new Skill { Stealth = 2, Acrobatics = 1, SleightOfHand = 1, Persuasion = 0 }
+            Skills = new Skill { Stealth = 2, Acrobatics = 1, SleightOfHand = 1, Persuasion = -1 }
         }, User);
         jobRepository.Insert(new JobEntity
         {
             Name = "Cleric",
-            Skills = new Skill { Medicine = 2, Insight = 1, Persuasion = 1, Stealth = 0 }
+            Skills = new Skill { Medicine = 2, Insight = 1, Persuasion = 1, Stealth = -1 }
         }, User);
     }
 
@@ -222,7 +222,9 @@ public class Program
     /// <summary>Restrict: a job still used by a character cannot be deleted.</summary>
     private static void DeleteRestrictedJob()
     {
-        var warrior = jobRepository.GetAll().First(j => j.Name == "Warrior");
+        // Without Include: if the characters of the job were tracked too, EF Core itself would refuse
+        // the Remove (InvalidOperationException) before sending anything to the database
+        var warrior = jobRepository.GetAll(allInclusive: false).First(j => j.Name == "Warrior");
         try
         {
             jobRepository.Delete(warrior, User);
@@ -266,7 +268,7 @@ public class Program
     /// </summary>
     private static void GivePowerToCharacter()
     {
-        var legolas = characterRepository.GetQuery(allInclusive: false).First(c => c.Name == "Legolas");
+        var legolas = characterRepository.GetAll(allInclusive: false).First(c => c.Name == "Legolas");
 
         var power = new PowerEntity
         {
@@ -287,14 +289,14 @@ public class Program
     /// <summary>
     /// Entity states: an entity read with a context is tracked (Unchanged).
     /// Remove only marks it as Deleted: nothing is sent to the database before SaveChanges,
-    /// so Cleric is still in the database when the context is disposed.
+    /// so Mage is still in the database when the context is disposed.
     /// </summary>
     private static void RemoveMarksEntityAsDeleted(RpgDbContext context)
     {
-        var cleric = jobRepository.GetQuery(context).First(j => j.Name == "Cleric");
+        var mage = jobRepository.GetQuery(context).First(j => j.Name == "Mage");
 
-        Console.WriteLine("Cleric state: " + context.Entry(cleric));
-        Console.WriteLine("Cleric removed: " + context.Remove(cleric));
+        Console.WriteLine("Mage state: " + context.Entry(mage));
+        Console.WriteLine("Mage removed: " + context.Remove(mage));
         ShowTrackedEntries(context);
     }
 
@@ -304,8 +306,8 @@ public class Program
     /// </summary>
     private static void AttachDetachedEntity(RpgDbContext context)
     {
-        // GetQuery() without context: AsNoTracking, so Legolas is not tracked by any context
-        var legolas = characterRepository.GetQuery(allInclusive: false).First(c => c.Name == "Legolas");
+        // GetAll() without context: AsNoTracking, so Legolas is not tracked by any context
+        var legolas = characterRepository.GetAll(allInclusive: false).First(c => c.Name == "Legolas");
 
         Console.WriteLine("Legolas state: " + context.Entry(legolas));
         Console.WriteLine("Legolas attached: " + context.Attach(legolas));

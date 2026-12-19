@@ -83,13 +83,10 @@ namespace RPG.DATA
         #endregion
 
         #region Read
-        /// <summary>
-        /// Query on the table of E, on a new context, without change tracking (AsNoTracking).
-        /// The query is executed only when it is enumerated (ToList, First, foreach...).
-        /// </summary>
-        /// <param name="allInclusive">true: the related data is loaded too (Include defined by the derived repository).</param>
-        public IQueryable<E> GetQuery(bool allInclusive = true)
-        => GetQuery(new RpgDbContext(), allInclusive).AsNoTracking();
+        // No GetQuery() without context: an IQueryable is executed later (ToList, First...),
+        // so the method cannot dispose the context it would create. The caller would leave it
+        // open forever (connection and ChangeTracker kept in memory).
+        // Rule: the method that creates a context disposes it (using), after executing the query.
 
         /// <summary>
         /// Query on the table of E, on the context given by the caller.
@@ -107,8 +104,13 @@ namespace RPG.DATA
         /// Reads every row of the table. The context is closed on return:
         /// the entities are detached (no change tracking).
         /// </summary>
-        public List<E> GetAll()
-        => GetQuery().ToList();
+        /// <param name="allInclusive">true: the related data is loaded too (Include defined by the derived repository).</param>
+        public List<E> GetAll(bool allInclusive = true)
+        {
+            using var context = new RpgDbContext();
+            // ToList executes the query while the context is still open
+            return GetQuery(context, allInclusive).AsNoTracking().ToList();
+        }
 
         /// <summary>Reads every row of the table with the given context: the entities are tracked by it.</summary>
         public List<E> GetAll(RpgDbContext context)
@@ -118,7 +120,10 @@ namespace RPG.DATA
         /// Reads one row by its primary key, null if it does not exist.
         /// </summary>
         public E? GetById(int id)
-        => GetQuery().FirstOrDefault(e => e.Id == id);
+        {
+            using var context = new RpgDbContext();
+            return GetQuery(context).AsNoTracking().FirstOrDefault(e => e.Id == id);
+        }
 
         /// <summary>Reads one row by its primary key with the given context, null if it does not exist.</summary>
         public E? GetById(RpgDbContext context, int id)
